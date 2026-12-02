@@ -62,7 +62,7 @@ public class ProductBasket {
         System.out.println("Специальных товаров: " + count);
     }
 
-    // Удаление продукта по имени из корзины
+    // Удаление продукта по имени из корзины //
     public List<Product> removeProductForList(String name) throws NotRemove, BasketEmpty {
         // Смысла дальше нет идти если имя пустое
         if (name == null) {
