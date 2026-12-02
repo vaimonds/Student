@@ -19,43 +19,27 @@ public class ProductBasket {
     }
 
     public int getTotalPriceBasket() {
-        int total = 0;
-        for (List<Product> productList: products.values()) {
-            Iterator<Product> iterator = productList.iterator();
-            while (iterator.hasNext()) {
-                // Чтобы не перескакивать на след. элементы дважды
-                Product currentProduct = iterator.next();
-                if (currentProduct != null) {
-                    total += currentProduct.getProductPrice();
-                }
-            }
-        }
-        return total;
+        return products.values().stream()
+                .filter(Objects::nonNull)
+                .flatMap(List::stream)
+                .filter(Objects::nonNull)
+                .mapToInt(Product::getProductPrice)
+                .sum();
     }
 
-    public void printBasket() {
-        boolean isEmpty = true;
-
-        for (List<Product> productList: products.values()) {
-            for (Product product : productList) {
-                if (product != null) {
-                    if (product.getClass() == SimpleProduct.class) {
-                        System.out.println("<" + product.getProductName() + ">: " + "<" + product.getProductPrice() + ">");
-                    } else {
-                        System.out.println(product.toString());
-                    }
-                    isEmpty = false;
-                }
-            }
+        public void printBasket () {
+            products.values().stream()
+                    .filter(Objects::nonNull)
+                    .flatMap(List::stream)
+                    .filter(Objects::nonNull)
+                    .map(product -> {
+                        if (product.getClass() == SimpleProduct.class) {
+                            return "<" + product.getProductName() + ">: " + "<" + product.getProductPrice() + ">";
+                        }
+                        return product.toString();
+                    })
+                    .forEach(System.out::println);
         }
-
-        if (isEmpty) {
-            System.out.println("В корзине пусто");
-        } else {
-            System.out.println("Итого: " + getTotalPriceBasket());
-            getQuantitySpecialProduct();
-        }
-    }
 
     /*
     public boolean searchProduct(String productName) {
@@ -68,24 +52,17 @@ public class ProductBasket {
     }
     */
 
-    // Подсчёт количества специальных товаров
     public void getQuantitySpecialProduct() {
-        int countSpecialProduct = 0;
-        for (List<Product> productList: products.values()) {
-            Iterator<Product> iterator = productList.iterator();
-            while (iterator.hasNext()) {
-                // Чтобы не перескакивать на след. элементы дважды
-                Product currentProduct = iterator.next();
-                if (currentProduct.isSpecial()) {
-                    countSpecialProduct++;
-                }
-            }
-
-        }
-        System.out.println("Специальных товаров: " + countSpecialProduct);
+        long count = products.values().stream()
+                .filter(Objects::nonNull)
+                .flatMap(List::stream)
+                .filter(Objects::nonNull)
+                .filter(Product::isSpecial)
+                .count();
+        System.out.println("Специальных товаров: " + count);
     }
 
-    // Удаление продукта по имени из корзины
+    // Удаление продукта по имени из корзины //
     public List<Product> removeProductForList(String name) throws NotRemove, BasketEmpty {
         // Смысла дальше нет идти если имя пустое
         if (name == null) {
@@ -99,5 +76,4 @@ public class ProductBasket {
         }
         return removedProducts;
     }
-
 }
